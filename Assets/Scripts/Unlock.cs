@@ -23,6 +23,13 @@ public class Unlock : MonoBehaviour
 
     private bool unlocked = false;
 
+    [Header("Audio")]
+    public AudioSource radioSound;
+
+    public float pitchRange = 1.2f;
+    public AudioSource staticSound;
+
+
     void Awake()
     {
         // 1. Randomize BOTH pieces initially within the range
@@ -90,8 +97,26 @@ public class Unlock : MonoBehaviour
         float diff = Mathf.Abs(Mathf.DeltaAngle(currentAngle, targetAngle));
         IsAligned = diff <= tolerance;
 
+        float difference = Mathf.DeltaAngle(targetAngle, currentAngle);
+
+        // Calculate the maximum possible difference
+        float maxDifference = Mathf.Max(
+            Mathf.Abs(Mathf.DeltaAngle(targetAngle, minAngle)),
+            Mathf.Abs(Mathf.DeltaAngle(targetAngle, maxAngle))
+        );
+
+        // Normalize the difference between -1 and 1
+        float normalizedDifference = Mathf.Clamp(
+            difference / maxDifference, -1f, 1f
+        );
+
         // UI Feedback
         //checkButton.interactable = IsAligned;
+        radioSound.pitch = 1f + (normalizedDifference * pitchRange);
+
+        float staticVolume = Mathf.Lerp(0f, 0.022f, Mathf.Clamp01(diff / 60f));
+
+        staticSound.volume = staticVolume;
     }
 
     public void CheckSolution()
